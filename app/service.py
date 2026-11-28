@@ -115,6 +115,15 @@ def _is_valid_time(value: str) -> bool:
     return int(value[0:2]) <= 23 and int(value[3:5]) <= 59
 
 
+def _has_unpaired_surrogate(value: str) -> bool:
+    """R3: a string holding a lone UTF-16 surrogate is not valid text.
+
+    JSON decoding already joins a valid escaped pair such as \\ud83d\\ude00 into one
+    character, so any surrogate code point left in a str is unpaired.
+    """
+    return any("\ud800" <= ch <= "\udfff" for ch in value)
+
+
 def _minutes(value: str) -> int:
     return int(value[0:2]) * 60 + int(value[3:5])
 
@@ -185,6 +194,8 @@ class BookingService:
             raise RuleViolation(
                 INVALID_REQUEST, "date, start, end and booked_by must be strings."
             )
+        if any(_has_unpaired_surrogate(v) for v in (date, start, end, booked_by)):
+            raise RuleViolation(INVALID_REQUEST, "Text fields must be valid Unicode.")
         if not _is_valid_date(date):
             raise RuleViolation(INVALID_REQUEST, "date must be a real day as YYYY-MM-DD.")
         if not (_is_valid_time(start) and _is_valid_time(end)):
