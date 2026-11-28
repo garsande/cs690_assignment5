@@ -24,6 +24,7 @@ ERROR_STATUS = {
     "room_not_found": 404,
     "booking_not_found": 404,
     "overlap": 409,
+    "daily_limit": 409,
 }
 
 # Any JSON integer at or past these bounds is outside SQLite's 64-bit range (D2).

@@ -7,7 +7,7 @@ connection is ever shared between threads.
 from __future__ import annotations
 
 import sqlite3
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 
 # Section 2: the four rooms. They never change.
@@ -104,12 +104,28 @@ def list_bookings(db_path: str, date: str, room_id: int | None = None) -> list[d
     return [dict(row) for row in rows]
 
 
-def insert_booking_if_free(
-    db_path: str, room_id: int, date: str, start: str, end: str, booked_by: str
-) -> dict | None:
-    """D6: check for overlap and insert in one write-serialized transaction.
+# Why insert_booking_if_allowed did not insert.
+CLASH = "clash"
+PERSON_AT_LIMIT = "person_at_limit"
 
-    Returns the new booking, or None when it would overlap an existing one.
+
+def insert_booking_if_allowed(
+    db_path: str,
+    room_id: int,
+    date: str,
+    start: str,
+    end: str,
+    booked_by: str,
+    *,
+    is_same_person: Callable[[str], bool],
+    max_per_person: int,
+) -> dict | str:
+    """D6 and R11: check, then insert, in one write-serialized transaction.
+
+    In order: an overlapping booking in the same room and date gives CLASH; then,
+    if `max_per_person` bookings on that date already have a `booked_by` for which
+    `is_same_person` is true, PERSON_AT_LIMIT. Otherwise the booking is inserted and
+    returned. The caller decides who counts as the same person.
     """
     with _connect(db_path) as conn:
         conn.execute("BEGIN IMMEDIATE")
@@ -122,7 +138,13 @@ def insert_booking_if_free(
             ).fetchone()
             if clash is not None:
                 conn.execute("ROLLBACK")
-                return None
+                return CLASH
+            names = conn.execute(
+                "SELECT booked_by FROM bookings WHERE date = ?", (date,)
+            ).fetchall()
+            if sum(1 for (name,) in names if is_same_person(name)) >= max_per_person:
+                conn.execute("ROLLBACK")
+                return PERSON_AT_LIMIT
             cur = conn.execute(
                 'INSERT INTO bookings (room_id, date, start, "end", booked_by)'
                 " VALUES (?, ?, ?, ?, ?)",

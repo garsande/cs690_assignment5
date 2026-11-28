@@ -20,6 +20,10 @@ INVALID_TIME = "invalid_time"
 ROOM_NOT_FOUND = "room_not_found"
 BOOKING_NOT_FOUND = "booking_not_found"
 OVERLAP = "overlap"
+DAILY_LIMIT = "daily_limit"
+
+# R11: at most this many bookings per person per date, across all rooms.
+_MAX_BOOKINGS_PER_PERSON_PER_DATE = 2
 
 _REQUIRED_FIELDS = ("room_id", "date", "start", "end", "booked_by")
 
@@ -124,6 +128,11 @@ def _has_unpaired_surrogate(value: str) -> bool:
     return any("\ud800" <= ch <= "\udfff" for ch in value)
 
 
+def _person_key(booked_by: str) -> str:
+    """R11: names match after trimming and ignoring upper and lower case."""
+    return booked_by.strip().casefold()
+
+
 def _minutes(value: str) -> int:
     return int(value[0:2]) * 60 + int(value[3:5])
 
@@ -150,21 +159,29 @@ class BookingService:
         return repository.list_bookings(self.db_path, date_raw, room_id)
 
     def create_booking(self, payload: object) -> dict:
-        """R3 to R7, reported in that order (R9)."""
+        """R3 to R7 and R11, reported in that order (R9)."""
         booking = self._check_request(payload)
         if not repository.room_exists(self.db_path, booking.room_id):
             raise RuleViolation(ROOM_NOT_FOUND, "That room does not exist.")
-        created = repository.insert_booking_if_free(
+        # R7 then R11, checked and inserted in one transaction (D6).
+        person = _person_key(booking.booked_by)
+        result = repository.insert_booking_if_allowed(
             self.db_path,
             booking.room_id,
             booking.date,
             booking.start,
             booking.end,
             booking.booked_by,
+            is_same_person=lambda name: _person_key(name) == person,
+            max_per_person=_MAX_BOOKINGS_PER_PERSON_PER_DATE,
         )
-        if created is None:
+        if result == repository.CLASH:
             raise RuleViolation(OVERLAP, "That room is already booked at that time.")
-        return created
+        if result == repository.PERSON_AT_LIMIT:
+            raise RuleViolation(
+                DAILY_LIMIT, "That person already has 2 bookings on that date."
+            )
+        return result
 
     def cancel_booking(self, id_raw: str) -> None:
         """R8."""
