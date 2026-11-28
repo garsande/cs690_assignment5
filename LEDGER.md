@@ -1107,6 +1107,7 @@ artifact:  app/routes.py;
            evidence/page-bookings.png;
            evidence/page-overlap.png;
            evidence/page.png
+	   commit 577944c
 
 tool:      Claude Code, 2.1.332, Opus 5.5,
            2026-11-28, main agent
@@ -1320,6 +1321,7 @@ artifact:  app/routes.py (reviewed);
            evidence/page-bookings.png (reviewed);
            evidence/page-overlap.png (reviewed);
            evidence/page.png (reviewed)
+	   commit 577944c
 
 tool:      ChatGPT, GPT-6.2,
            2026-11-28, independent AI reviewer
