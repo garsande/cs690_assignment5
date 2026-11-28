@@ -1,0 +1,2 @@
+Review the two original Part 7 subagent reports, assess every finding against the current specification, recommend dispositions, and prepare a reproduction prompt without changing code.
+Review the reproduced Unicode failure and the proposed R3 correction, inspect the updated service.py, assess scope and regression results, and prepare evidence and ledger entries using the actual local verification and fix commit SHA.

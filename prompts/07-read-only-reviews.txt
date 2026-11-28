@@ -1,0 +1,139 @@
+
+Run the reviewer subagent on the files in app/ and the contract-checker subagent,
+at the same time. Then save each report, exactly as it was returned, in
+evidence/review.md and evidence/contract-check.md. Do not fix anything yet.
+
+
+## Prompt 2 - Reproduce reviewer finding 1
+
+Reproduce the single R9 finding documented in
+evidence/review.md.
+
+Do not fix anything yet.
+
+Use FastAPI TestClient and a disposable SQLite
+database to send a raw JSON POST request containing
+an escaped lone Unicode surrogate in booked_by,
+such as "\ud800".
+
+Use raise_server_exceptions=False to observe the
+actual HTTP response rather than only the exception.
+
+Verify and report:
+
+1. The HTTP status code.
+2. The response body.
+3. The underlying exception, if any.
+4. The booking state before and after the request.
+5. Whether the result violates R9.
+6. Whether valid Unicode names, including emoji,
+   continue to work.
+
+Do not modify application files, docs/spec.md,
+docs/plan.md, frontend files, locked acceptance
+tests or either original review report.
+
+Do not implement the daily_limit rule.
+
+Report the actual reproduction results and stop
+for human review.
+
+Human review decision:
+
+Contract-checker finding 28 (daily_limit) is rejected.
+
+Reason: Not in the spec. The daily booking limit
+is documented in Section 7 as "Proposed, not built"
+(Q1) and is intentionally deferred until Part 8.
+
+Do not implement this finding or modify the original
+contract-checker report.
+
+
+## Prompt 3 - Fix reviewer finding 1
+
+Human review decision:
+
+I accept reviewer finding 1 from evidence/review.md.
+
+The reproduction confirms an R9 violation caused by
+an unpaired Unicode surrogate in booked_by.
+
+I approve the following interpretation:
+
+A required string field containing an unpaired
+Unicode surrogate is invalid request data under R3
+and must return HTTP 422 invalid_request.
+
+This is not an R4 name-length violation.
+
+Fix finding 1 from evidence/review.md and nothing else.
+
+Requirements:
+
+1. Implement the correction in app/service.py as
+   part of R3 request validation.
+
+2. Reject unpaired Unicode surrogate characters
+   in required string fields.
+
+3. Preserve valid Unicode names, including emoji,
+   international characters and valid escaped
+   surrogate pairs.
+
+4. Preserve D3 trimming and length semantics.
+
+5. Preserve R3-R7 validation precedence.
+
+6. Return exactly error and message, with HTTP 422
+   and error code invalid_request.
+
+7. Preserve the database state and booking ID
+   counter after rejected requests.
+
+8. Continue ignoring extra JSON fields as required
+   by R3.
+
+9. Do not introduce new error codes, dependencies,
+   endpoints or business rules.
+
+10. Modify only app/service.py.
+
+Verify the correction using a disposable database.
+
+Run regression checks covering:
+
+- Lone high surrogate: \ud800.
+- Lone low surrogate: \udfff.
+- Surrogate embedded in an otherwise valid name.
+- Valid escaped surrogate pair: \ud83d\ude00.
+- Valid international names and emoji.
+- Exactly 40 emoji characters.
+- Exactly 41 emoji characters.
+- Invalid Unicode combined with an R4, R5, R6
+  or R7 violation, confirming R3 precedence.
+- An unpaired surrogate in an ignored extra field.
+- Unchanged database rows and booking ID counter
+  after every rejected request.
+
+Run:
+
+python tools/check_layers.py
+python -m pytest tests/acceptance
+python -m pytest
+
+Report the actual results.
+
+Do not modify locked acceptance tests, frontend/,
+docs/spec.md, docs/plan.md, AGENTS.md or either
+original review report.
+
+Contract-checker finding 28 remains rejected:
+Not in the spec. Deferred until Part 8.
+
+Do not implement daily_limit or R11.
+
+Do not commit any changes.
+
+Stop for human review.
+

@@ -1444,3 +1444,234 @@ risk:      Screenshot review establishes visible
 
            The potential Unicode surrogate encoding
            issue remains untested.
+
+## Entry 7 — Read-only reviews and individual correction
+
+artifact:  evidence/review.md;
+           evidence/contract-check.md;
+           app/service.py;
+           evidence/07-review-audit.md
+           fix commit 1ed204e
+
+tool:      Claude Code, 2.1.332, Opus 5.5,
+           2026-11-28, main agent,
+           reviewer and contract-checker subagents
+
+prompts:   prompts/07-read-only-reviews.txt
+
+           Run both read-only reviews in parallel,
+           preserve their original reports, reproduce
+           the reviewer finding, and fix only the
+           accepted finding after human approval.
+
+review:    Both subagents ran in parallel. The reviewer
+           completed in 1 minute and 2 seconds, and
+           the contract-checker completed in 40 seconds.
+
+           The reviewer reported one minor R9 finding
+           and no blocking findings.
+
+           The contract-checker reported 29 matching
+           items out of 30, with one intentional
+           mismatch involving daily_limit.
+
+           I reviewed both original reports before
+           authorizing any implementation changes.
+
+           I accepted reviewer finding 1 after Claude
+           reproduced the UnicodeEncodeError caused by
+           an unpaired Unicode surrogate in booked_by.
+
+           The original request returned HTTP 500 with
+           a plain-text response instead of the error
+           structure required by R9.
+
+           I approved treating an unpaired surrogate
+           in a required string field as invalid
+           request data under R3, returning HTTP 422
+           with error code invalid_request.
+
+           I reviewed the correction in service.py.
+           It adds a Unicode validation helper and
+           invokes it during R3 validation, before
+           R4 through R7.
+
+           The correction preserves D3 name processing,
+           valid Unicode characters, ignored extra
+           fields and existing validation precedence.
+
+           I rejected contract-checker item 28:
+           Not in the spec. The daily booking limit
+           is documented in Section 7 as "Proposed,
+           not built" (Q1) and is intentionally
+           deferred until Part 8.
+
+           No other implementation changes were
+           authorized.
+
+checks:    Claude Code reported:
+
+           ALL SURROGATE REGRESSION CHECKS PASSED
+           37 regression checks passed.
+
+           Rejected requests preserved database rows
+           and the booking ID counter.
+
+           I independently ran:
+
+           python3 tools/check_layers.py:
+           Layer check passed: L1 to L5 hold.
+
+           python3 -m pytest tests/acceptance -q:
+           250 passed in 29.88s.
+
+           python3 -m pytest -q:
+           250 passed in 30.56s.
+
+           git diff a5-tests-locked -- tests/acceptance/:
+           No differences.
+
+           git diff HEAD -- frontend/ docs/spec.md
+           docs/plan.md AGENTS.md:
+           No differences.
+
+           git diff HEAD -- app/repository.py
+           app/models.py app/routes.py app/main.py:
+           No differences.
+
+           git diff --check:
+           No whitespace errors.
+
+           git diff --cached --check:
+           No whitespace errors.
+
+           git diff --cached --stat:
+           app/service.py, 11 insertions.
+
+           The individual correction was committed
+           as 1ed204e.
+
+evidence:  evidence/review.md preserves the original
+           reviewer findings.
+
+           evidence/contract-check.md preserves the
+           original contract-checker findings.
+
+           evidence/07-review-audit.md records the
+           reproduction, human decisions, correction
+           review and verification results.
+
+           R3: Required string validation.
+           R4: Existing name validation preserved.
+           R9: Correct error response and unchanged
+           database state after rejected requests.
+
+           Commit 1ed204e:
+           Fix reviewer finding 1: Reject unpaired
+           Unicode surrogates.
+
+risk:      The original specification did not explicitly
+           define unpaired Unicode surrogate handling.
+           The selected interpretation was approved
+           during human review.
+
+           The surrogate regression checks were run
+           separately and were not added to the locked
+           acceptance suite.
+
+           The daily booking limit remains intentionally
+           unimplemented until Part 8.
+
+           No blocking findings remain in either
+           original review report.
+
+## Entry 7A — Independent review of Part 7 findings
+
+artifact:  evidence/review.md;
+           evidence/contract-check.md;
+           app/service.py;
+           evidence/07-review-audit.md
+           fix commit 1ed204e
+
+tool:      ChatGPT, GPT-6.2, 2026-11-28,
+           supplementary independent review
+
+prompts:   prompts/07-review-audit.txt
+
+           Review both subagent reports, assess the
+           findings against the current specification,
+           evaluate the reproduced defect, and review
+           the proposed implementation correction.
+
+review:    I used AI to independently assess both
+           read-only subagent reports before approving
+           implementation changes.
+
+           Agreed that reviewer finding
+           represented a potential R9 violation and
+           recommended reproducing it before making
+           a correction.
+
+           After Claude reproduced the HTTP 500 error,
+           recommended treating unpaired
+           Unicode surrogates as invalid request data
+           under R3 rather than an invalid name
+           under R4.
+
+           I approved this interpretation and asked
+           Claude to implement the individual fix.
+
+           Reviewed the updated service.py
+           and confirmed that the new validation was
+           placed in the service layer after the
+           required string-type checks and before
+           subsequent business rules.
+
+           Also reviewed the preservation of
+           D3 name processing, valid Unicode names,
+           ignored extra fields and R3-R7 precedence.
+
+           Rejected
+           contract-checker item 28 because daily_limit
+           was not defined in the current specification.
+
+checks:    Reviewed Claude's reported 37
+           surrogate regression checks and the
+           reported acceptance and layer results.
+
+           I supplied my local verification results:
+
+           Layer check passed: L1 to L5 hold.
+
+           Acceptance tests:
+           250 passed in 29.88s.
+
+           Full pytest suite:
+           250 passed in 30.56s.
+
+           Locked acceptance tests, frontend,
+           specification, plan and other backend
+           modules remained unchanged.
+
+           The correction was committed separately
+           as 1ed204e with 11 insertions in
+           app/service.py.
+
+evidence:  evidence/07-review-audit.md records the
+           independent assessment, finding dispositions,
+           implementation review and verification.
+
+           prompts/07-review-audit.txt
+
+           Reviewer finding 1:
+           Accepted and fixed in commit 1ed204e.
+
+           Contract-checker item 28:
+           Rejected because it is not in the spec.
+
+risk:      The independent execution was limited
+           to the Unicode validation helper, not the
+           full HTTP and database integration tests.
+           The separate regression checks are not
+           permanent acceptance tests.
+
