@@ -30,6 +30,7 @@ risk:      no test checks the endpoint under load; not needed for this change.
 
 artifact:  docs/spec.md, section 7;
            evidence/03-spec-clarification.md
+           commit a692a14
 
 tool:      Claude Code, 2.1.332, Opus 5.5,
            2026-11-27, main agent
@@ -88,6 +89,7 @@ risk:      The approved decisions have not yet been implemented
 
 artifact:  evidence/03-spec-clarification.md
            docs/spec.md, Section 7
+           commit a692a14
 
 tool:      ChatGPT, GPT-6.2, 2026-11-27.
            Conversational review and documentation assistant.
@@ -169,6 +171,7 @@ artifact:  tests/acceptance/test_r01_rooms.py
            tests/acceptance/test_r10_application.py
            tests/acceptance/_rb_helpers.py
            evidence/04-acceptance-test-audit.md
+           commit eac243b, 283d542
 
 tool:      Claude Code 2.1.332, Opus 5.5,
            2026-11-27 to 2026-11-28,
@@ -345,6 +348,7 @@ risk:      The acceptance tests have not yet been
 
 artifact:  evidence/04-acceptance-test-audit.md;
            tests/acceptance/ (review only).
+           commit eac243b, 283d542
 
 tool:      ChatGPT, GPT-6.2,
            2026-11-27 to 2026-11-28,
@@ -439,6 +443,7 @@ risk:      Acceptance tests have not yet passed against
 
 artifact:  docs/plan.md;
            evidence/05-plan-review.md
+           commit 07a380c
 
 tool:      Claude Code, 2.1.332, Opus 5.5,
            2026-11-28, main agent, plan mode
@@ -550,6 +555,7 @@ risk:      The approved plan has not yet been implemented
 artifact:  evidence/05-plan-review.md;
            prompts/05-plan-review.txt;
            docs/plan.md (reviewed)
+           commit 07a380c
 
 tool:      ChatGPT, GPT-6.2,
            2026-11-28, independent AI reviewer
@@ -639,6 +645,7 @@ risk:      The independent review establishes planning-level
 
 artifact:  app/repository.py;
            evidence/06-task1-repository.md
+           commit c06b87f
 
 tool:      Claude Code, 2.1.332, Opus 5.5,
            2026-11-28, main agent
@@ -765,6 +772,7 @@ risk:      Repository-level checks passed, but the complete
 artifact:  app/repository.py (reviewed);
            evidence/06-task1-repository.md;
            prompts/06-task1-review.txt
+           commit c06b87f
 
 tool:      ChatGPT, GPT-6.2,
            2026-11-28, independent AI reviewer
@@ -858,6 +866,7 @@ risk:      The independent repository checks do not
 artifact:  app/models.py;
            app/service.py;
            evidence/06-task2-service.md
+           commit 2fc01a2
 
 tool:      Claude Code, 2.1.332, Opus 5.5,
            2026-11-28, main agent
@@ -979,6 +988,7 @@ artifact:  app/models.py (reviewed);
            app/service.py (reviewed);
            evidence/06-task2-service.md;
            prompts/06-task2-review.txt
+           commit 2fc01a2
 
 tool:      ChatGPT, GPT-6.2,
            2026-11-28, independent AI reviewer
@@ -1087,3 +1097,348 @@ risk:      Independent service-level verification does
            HTTP error translation, JSON decoding,
            concurrency, persistence and database
            isolation require Task 3 verification.
+
+
+## Entry 6: Part 6 — Task 3: Routes and application implementation
+
+artifact:  app/routes.py;
+           app/main.py;
+           evidence/06-task3-routes.md;
+           evidence/page-bookings.png;
+           evidence/page-overlap.png;
+           evidence/page.png
+
+tool:      Claude Code, 2.1.332, Opus 5.5,
+           2026-11-28, main agent
+
+prompts:   prompts/06-task3-routes.txt
+
+review:    Claude implemented Task 3 of docs/plan.md by
+           creating app/routes.py and app/main.py.
+
+           I reviewed both implementation files.
+
+           The routes module translates HTTP requests
+           into service calls and service results into
+           HTTP responses without introducing business
+           logic or SQL.
+
+           I confirmed that the implementation maps all
+           six specification-defined error codes to
+           their required HTTP status codes.
+
+           Error responses contain exactly two fields:
+           error and message, as required by R9.
+
+           POST requests use strict JSON decoding and
+           execute service operations in a threadpool.
+
+           DELETE requests return HTTP 204 with an
+           empty response body.
+
+           The application factory initializes the
+           database and booking service using the
+           supplied database path.
+
+           Static frontend files are resolved relative
+           to the application source, satisfying D7.
+
+           Swagger, ReDoc and OpenAPI endpoints are
+           disabled, satisfying IC4.
+
+           Claude disclosed two additional implementation
+           decisions:
+
+           1. Explicit UTF-8 decoding of request bodies.
+
+           2. Translation of JSON decoding RecursionError
+              into 422 invalid_request.
+
+           I reviewed and accepted both decisions because
+           they improve request error handling without
+           introducing new business rules, endpoints
+           or error codes.
+
+           Claude reported that all 250 locked acceptance
+           tests passed and all architectural layer rules
+           were satisfied.
+
+           Claude did not have a browser tool available,
+           so it started Uvicorn using a disposable
+           database and requested human verification.
+
+           I completed the browser walkthrough and
+           captured three screenshots demonstrating
+           booking creation, overlap prevention and
+           cancellation.
+
+           No locked acceptance tests, frontend files,
+           previously implemented backend modules or
+           specification rules were changed.
+
+checks:    Claude python tools/check_layers.py:
+           Layer check passed: L1 to L5 hold.
+
+           Claude python -m pytest tests/acceptance:
+           250 passed in 68.35s.
+           0 failed, 0 errors.
+
+           Claude python -m pytest:
+           250 passed in 28.91s.
+           0 failed, 0 errors.
+
+           Claude additional HTTP spot checks:
+           ALL SPOT CHECKS PASSED.
+
+           /docs, /redoc and /openapi.json:
+           HTTP 404.
+
+           Otherwise valid JSON containing NaN,
+           Infinity or -Infinity:
+           HTTP 422 invalid_request.
+           Existing bookings remained unchanged.
+
+           Invalid UTF-8 and excessively nested JSON:
+           HTTP 422 invalid_request.
+
+           GET with 5000 leading zeros followed by 1:
+           HTTP 200 with room 1 bookings.
+
+           POST with a 5000-digit room identifier:
+           HTTP 404 room_not_found.
+
+           DELETE with a 5000-digit booking identifier:
+           HTTP 404 booking_not_found.
+
+           Successful DELETE:
+           HTTP 204 with an empty response body.
+
+           Local source review:
+           app/routes.py contains 99 new lines.
+           app/main.py contains 38 new lines.
+
+           git diff HEAD -- app/repository.py
+           app/models.py app/service.py:
+           No output; previous modules unchanged.
+
+           git diff a5-tests-locked -- tests/acceptance/:
+           No output; locked tests unchanged.
+
+           git diff HEAD -- frontend/ docs/spec.md
+           docs/plan.md AGENTS.md:
+           No output; protected files unchanged.
+
+           Local python3 tools/check_layers.py:
+           Layer check passed: L1 to L5 hold.
+
+           Local python3 -m pytest tests/acceptance -q:
+           250 passed in 29.69s.
+           0 failed, 0 errors.
+
+           Local python3 -m pytest -q:
+           250 passed in 29.22s.
+           0 failed, 0 errors.
+
+           git diff --check:
+           No output.
+
+           Manual browser verification:
+
+           Opened RoomBook at localhost:8000.
+
+           Confirmed all four rooms and their correct
+           seating capacities were displayed.
+
+           Selected booking date 2031-03-14.
+
+           Created booking A:
+           Quiet Room A, Alice, 09:00-10:00.
+
+           Created booking B:
+           Quiet Room A, Bob, 11:00-12:00.
+
+           Confirmed both bookings were displayed.
+
+           Attempted overlapping booking:
+           Quiet Room A, Charlie, 09:30-10:30.
+
+           The application displayed the expected
+           overlap error, and both existing bookings
+           remained unchanged.
+
+           Cancelled Bob's booking.
+
+           Confirmed Bob was removed and Alice's
+           booking remained visible.
+
+           Captured three screenshots:
+           evidence/page-bookings.png
+           evidence/page-overlap.png
+           evidence/page.png
+
+           Final screenshot size: 186 KB.
+
+evidence:  app/routes.py;
+           app/main.py;
+           docs/plan.md, Task 3;
+           evidence/06-task3-routes.md;
+           prompts/06-task3-routes.txt;
+           evidence/page-bookings.png;
+           evidence/page-overlap.png;
+           evidence/page.png;
+           rules R1-R10;
+           decisions D1-D8;
+           implementation choices IC1-IC4;
+           architectural rules L1-L5;
+           a5-tests-locked (250 acceptance tests).
+
+risk:      All 250 locked acceptance tests pass, but
+           passing tests do not establish correctness
+           for every possible input.
+
+           Escaped unpaired Unicode surrogate characters
+           in booking names may cause encoding errors
+           during persistence. This potential edge case
+           was identified during independent review but
+           has not been reproduced.
+
+           Formal reviewer and contract-checker subagent
+           reviews remain pending until Part 7.
+
+           The daily booking limit remains intentionally
+           excluded until Part 8.
+
+           Verification server shutdown and disposable
+           database cleanup have not yet been confirmed.
+
+## Entry 6A: Part 6 — Task 3: Review
+
+artifact:  app/routes.py (reviewed);
+           app/main.py (reviewed);
+           evidence/06-task3-routes.md;
+           prompts/06-task3-review.txt;
+           evidence/page-bookings.png (reviewed);
+           evidence/page-overlap.png (reviewed);
+           evidence/page.png (reviewed)
+
+tool:      ChatGPT, GPT-6.2,
+           2026-11-28, independent AI reviewer
+
+prompts:   prompts/06-task3-review.txt
+
+review:    Reviewed Claude's Task 3 implementation against the approved
+           backend plan, specification and architectural
+           rules.
+
+           The review confirmed that app/routes.py
+           performs HTTP translation without introducing
+           SQL or booking business logic.
+
+           Reviewed all API endpoints, error
+           status mappings, response structures, raw
+           request decoding, integer handling and
+           cancellation response behavior.
+
+           The review confirmed that app/main.py
+           implements the required application factory,
+           database initialization, service setup,
+           router registration and static file serving.
+
+           Reviewed Claude's two additional
+           implementation decisions:
+
+           1. Explicit UTF-8 decoding.
+
+           2. Handling JSON decoding RecursionError.
+
+           Both decisions were recommended for acceptance
+           because they preserve the existing API contract
+           and error response structure.
+
+           No blocking implementation findings were
+           identified.
+
+           Identified one potential residual
+           edge case involving escaped unpaired Unicode
+           surrogate characters in booking names.
+
+           This was recorded as an open risk rather
+           than expanding the approved Task 3 scope.
+
+           Reviewed Claude's reported execution
+           results and my independent local Git, layer
+           checker and pytest output..
+
+           I captured and supplied all three screenshots
+           for independent visual review.
+
+checks:    Independently inspected the uploaded
+           app/routes.py and app/main.py files.
+
+           Reviewed HTTP status mapping:
+           invalid_request: 422
+           invalid_name: 422
+           invalid_time: 422
+           room_not_found: 404
+           booking_not_found: 404
+           overlap: 409
+
+           Confirmed that the R9 response contains
+           exactly error and message.
+
+           Confirmed that routes.py does not import
+           repository.py or execute SQL.
+
+           Confirmed the application factory signature,
+           repository-relative frontend path and disabled
+           documentation endpoints.
+
+           Reviewed Claude's reported layer check:
+           L1-L5 passed.
+
+           Reviewed Claude's reported acceptance tests:
+           250 passed in 68.35s.
+
+           Reviewed Claude's reported full pytest:
+           250 passed in 28.91s.
+
+           Reviewed Claude's reported HTTP spot checks:
+           All passed.
+
+           No failed tests or test errors.
+
+           Reviewed Git output confirming that the
+           locked acceptance tests, frontend, previous
+           backend modules, specification, plan and
+           AGENTS.md remained unchanged.
+
+           Reviewed git diff --check:
+           No whitespace warnings.
+
+           Independently inspected three screenshots:
+
+           All screenshots showed the selected booking
+           date of 2031-03-14 and four rooms with the
+           correct seating capacities.
+           
+evidence:  evidence/06-task3-routes.md;
+           prompts/06-task3-review.txt;
+           app/routes.py;
+           app/main.py;
+           docs/plan.md, Task 3;
+           evidence/page-bookings.png;
+           evidence/page-overlap.png;
+           evidence/page.png;
+           rules R1-R10;
+           architectural rules L1-L5;
+           
+risk:      Screenshot review establishes visible
+           application behavior but does not independently
+           establish raw HTTP status codes or database
+           transaction guarantees.
+
+           Those guarantees are supported separately
+           by the automated acceptance test results.
+
+           The potential Unicode surrogate encoding
+           issue remains untested.

@@ -2,7 +2,8 @@
 
 Date: 2026-11-28. Baseline: `07a380c` (Plan). Locked tests: `a5-tests-locked`.
 
-Tools: Claude Code main agent (confirm session version/model); ChatGPT GPT-6.2 independent reviewer. Human runs local checks and approves commits.
+Tools: Claude Code (main agent, version 2.1.332) Opus 5.5; ChatGPT GPT-6.2 
+
 
 ## Implementation prompt
 

@@ -1,6 +1,8 @@
 # Task 2 — Models and service evidence
 
-Date: 2026-11-28. Claude Code main agent implemented the task; ChatGPT GPT-6.2 provided independent review. Claude version/model should be confirmed from the session.
+Date: 2026-11-28. 
+Tools: Claude Code (main agent, version 2.1.332) Opus 5.5; ChatGPT GPT-6.2 
+
 
 ## Original implementation response
 

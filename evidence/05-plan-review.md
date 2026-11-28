@@ -1,6 +1,8 @@
 # Part 5 — Backend planning evidence
 
-Date: November 28, 2026. Tools: Claude Code (main agent, plan mode); ChatGPT GPT-6.2 (independent review). Claude version/model not independently confirmed for this session; verify against the session header. Prompts: `prompts/05-backend-plan.txt` and `prompts/05-plan-review.txt`. Final plan: `docs/plan.md`.
+Date: November 28, 2026. 
+Tools: Claude Code (main agent, plan mode, version 2.1.332) Opus 5.5; ChatGPT GPT-6.2 
+Prompts: `prompts/05-backend-plan.txt` and `prompts/05-plan-review.txt`. Final plan: `docs/plan.md`.
 
 ## 1. Clarification and decision
 
