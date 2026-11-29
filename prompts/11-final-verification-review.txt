@@ -1,0 +1,1 @@
+Review the assignment checker output and supporting test results. Identify documentation failures, distinguish known R11 conflicts from new failures, and prepare final verification documentation and submission instructions. Preserve locked tests and the implementation.

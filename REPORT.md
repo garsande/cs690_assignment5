@@ -11,7 +11,7 @@ table. Point to commits, files, tests or rule IDs where you can.
 How many questions did the agent list? Which one, if guessed wrong, would have changed
 the backend's behavior the most, and what did you decide?
 
-[Pending final report.]
+The agent identified 17 clarification questions after reviewing `docs/spec.md` and `frontend/app.js`. Q1 was particularly significant because the frontend recognized the `daily_limit` error code, but Version 1 of the specification did not define a daily booking limit. Guessing incorrectly would have introduced an unauthorized business rule that rejected otherwise valid bookings. I decided to defer this feature until Part 8 and approved eight clarification decisions (D1–D8), documented in `docs/spec.md`, Section 7, and committed in `a692a14`.
 
 ## 2. Tests before the lock (Part 4)
 
@@ -44,7 +44,7 @@ The four failures remain a documented limitation, and the all-tests-pass require
 
 What did you reject from the plan, or add to "Not in this change", and why?
 
-[Pending final report.]
+I kept the daily booking limit, additional dependencies, ORM integration, authentication, and unspecified functionality outside the scope of the initial implementation. I also required the plan to preserve the frontend and locked acceptance tests, use SQLite through Python's standard library, and maintain separation between the repository, service and HTTP layers. During the plan review, I requested clearer integer-parsing rules, explicit verification criteria, and browser-based testing. These decisions reduced unnecessary implementation complexity and prevented the agent from introducing behavior outside the approved specification, as documented in `docs/plan.md` and commit `07a380c`.
 
 ## 4. Review findings (Part 7)
 
@@ -84,14 +84,14 @@ Did the contract checker, or any earlier step, notice that the page already hand
 error code the spec did not define? Why does a change go spec, then test, then code, in
 three commits?
 
-[Pending final report.]
+Yes, the discrepancy was first identified as Q1 during Part 3 and was subsequently reported as finding 28 by the contract-checker during Part 7. The frontend already handled `daily_limit`, but Version 1 of the specification did not authorize that error code or business rule. I introduced R11 through three separate commits: `091d96a` for the specification, `4671556` for the acceptance tests, and `328eb4e` for the implementation. This sequence establishes the intended behavior before implementation, demonstrates that the new tests detect missing functionality, and prevents the agent from changing the requirements to match its code. All 15 new R11 tests passed, although four original locked tests remained incompatible with the new rule.
 
 ## 6. Where the lock stops (Part 4)
 
 Name one way an agent could still change a locked test despite your deny rule, and what
 in this assignment would catch it.
 
-[Pending final report.]
+An agent could potentially bypass the file-editing deny rule by using an allowed shell command or Python script to rewrite a locked acceptance test. The permission rule restricts the agent's editing tool but does not necessarily provide operating-system-level protection against every possible modification. The assignment detects such changes by comparing the original acceptance test files against the `a5-tests-locked` Git tag. I verified that the direct editing attempt was denied, recorded the refusal in `evidence/permission-denied.md`, and used Git comparisons to confirm that the original locked tests remained unchanged.
 
 ## 7. Legacy parser (Part 10)
 
@@ -106,7 +106,7 @@ I pinned the existing legacy behavior, including incorrect noon and midnight con
 What did giving each agent one job and its own tools buy you? Name one thing that went
 wrong with an agent and how you caught it.
 
-[Pending final report.]
+Giving each agent a specialized responsibility reduced the risk of uncontrolled changes and separated acceptance test creation, implementation review, and API contract verification. The test-writer derived expected behavior from the specification, while the reviewer and contract-checker used read-only tools to identify problems without modifying the implementation. One issue occurred when the test-writer initially created error-handling tests that verified response codes but did not consistently check whether stored bookings remained unchanged. I caught this during the acceptance test review and requested booking-state snapshots to strengthen R9 coverage before locking the tests. This demonstrated that specialized agents improve accountability but still require human review and independent verification.
 
 ## Screenshot
 

@@ -360,7 +360,7 @@ prompts:   Reviewed Claude Code's initial acceptance
            findings F1-F8.
 
            Both principal review prompts are consolidated
-           in prompts/04-acceptance-test-review.txt.
+           in prompts/04-acceptance-test-review.txt
 
 
 review:    Reviewed the acceptance tests against
@@ -982,7 +982,7 @@ risk:      Service-level smoke checks passed, but HTTP
            The daily booking limit remains intentionally
            excluded until Part 8.
 
- ## Entry 5A: Review
+## Entry 5A: Models and service implementation review
 
 artifact:  app/models.py (reviewed);
            app/service.py (reviewed);
@@ -1881,7 +1881,7 @@ artifact:  docs/adr/0001-atomic-booking-transactions.md;
            evidence/09-adr-analysis.md
            commit [SHA after commit]
 
-# Entry 9: ADR
+## Entry 9: Architecture decision
 
 tool:      Claude Code, 2.1.332, Opus 5.5,
            2026-11-28, main agent
@@ -1931,7 +1931,7 @@ risk:      Extreme SQLite lock contention may produce
            tested. The four previously documented locked
            acceptance test conflicts remain unchanged.
 
-# Entry 9A: ADR review
+## Entry 9A: Architecture decision review
 artifact:  docs/adr/0001-atomic-booking-transactions.md;
            evidence/09-adr-analysis.md
 	   commit 5ad00e2
@@ -2121,4 +2121,72 @@ evidence:  evidence/10-legacy-refactor.md
 risk:      Existing legacy bugs and four R11 test
            conflicts remain documented.
 
+## Entry 11: Final assignment verification
 
+artifact:  REPORT.md;
+           LEDGER.md;
+           evidence/11-final-verification.md
+
+tool:      ChatGPT, GPT-6.2,
+           2026-11-28, supplementary review
+
+prompts:   prompts/11-final-verification-review.txt
+
+review:    I executed the final assignment checker
+           and reviewed its results.
+
+           The initial checker reported two failures:
+           the previously documented acceptance test
+           conflicts and an incorrect prompt file
+           reference in LEDGER.md.
+
+           I reviewed the ledger formatting and prompt
+           reference issues and reran the checker.
+
+           The prompt reference failure was resolved.
+
+           I retained the original locked acceptance
+           tests and the R11 implementation rather
+           than changing the tests or weakening the
+           approved business rule.
+
+checks:    python tools/check.py
+
+           Initial run:
+           2 checks failed.
+
+           Final pre-tag run:
+           1 check failed.
+
+           Acceptance tests:
+           261 passed, 4 failed.
+
+           Legacy characterization tests:
+           80 passed on the original implementation.
+           80 passed on the refactored implementation.
+
+           python tools/check_layers.py:
+           Layer check passed: L1 to L5 hold.
+
+           Original locked acceptance tests:
+           Unchanged since a5-tests-locked.
+
+           Ledger:
+           20 detected entries, 19 complete,
+           before adding this entry.
+
+           All prompt file references passed.
+
+           git diff --check:
+           No output during the initial verification.
+
+evidence:  evidence/11-final-verification.md
+           evidence/08-r11-daily-limit.md
+           evidence/10-legacy-refactor.md
+           REPORT.md, Question 2
+
+risk:      Four original locked acceptance tests
+           remain incompatible with R11.
+
+           The all-tests-pass requirement remains
+           unsatisfied.
