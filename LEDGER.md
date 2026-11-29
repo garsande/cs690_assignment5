@@ -1885,6 +1885,7 @@ artifact:  docs/adr/0001-atomic-booking-transactions.md;
 
 tool:      Claude Code, 2.1.332, Opus 5.5,
            2026-11-28, main agent
+	   commit 5ad00e2
 
 prompts:   prompts/09-adr-analysis.txt
 
@@ -1933,7 +1934,7 @@ risk:      Extreme SQLite lock contention may produce
 # Entry 9A: ADR review
 artifact:  docs/adr/0001-atomic-booking-transactions.md;
            evidence/09-adr-analysis.md
-
+	   commit 5ad00e2
 
 tool:      ChatGPT, GPT-6.2,
            2026-11-28, supplementary reviewer
