@@ -1,0 +1,37 @@
+Refactor legacy/old_format.py for readability without changing what it does: add type hints to every function, give each function a docstring, remove the repeated split calls, and give the magic values names. Keep the function names to_24h and parse_old_row, and the same result or exception for every input, including the odd ones. Do not edit any test. Run python -m pytest tests/legacy and report the result.
+
+Additional safeguards:
+
+- Read AGENTS.md and Part 10 of HANDOUT.md.
+- Use the main agent only.
+- Modify only legacy/old_format.py.
+- Preserve the exact existing parsing semantics.
+- Do not fix noon or midnight conversion.
+- Do not normalize lowercase AM/PM.
+- Do not normalize whitespace separators.
+- Do not pad or validate minutes.
+- Do not introduce date validation.
+- Preserve first-character capitalization and Unicode behavior.
+- Preserve exception classes and evaluation order.
+- Preserve ignored extra components.
+- Preserve the command-line interface and sample output.
+- Do not introduce additional dependencies.
+- Do not modify characterization or acceptance tests.
+- Do not modify backend, frontend or specification files.
+
+After refactoring, run:
+
+python -m pytest tests/legacy -v
+python tools/check_layers.py
+python -m pytest
+python -m legacy.old_format legacy/old_bookings.csv
+git diff --check
+git status --short
+
+Report the changes, test results and any behavior differences.
+
+The four previously documented R11 acceptance test conflicts remain outside this task. Do not fix or hide them.
+
+If any characterization test fails, report the failure and stop. Do not change the tests or silently correct the implementation.
+
+Do not commit anything. Stop for human review.
