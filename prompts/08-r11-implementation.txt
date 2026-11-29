@@ -1,0 +1,126 @@
+
+docs/spec.md now has rule R11 (daily limit), and
+tests/acceptance/test_r11_daily_limit.py tests it.
+Implement R11 and nothing else, following AGENTS.md.
+Run python tools/check_layers.py and python -m pytest,
+and report the results.
+
+The specification and new acceptance tests have
+already been committed:
+
+091d96a Spec: R11 daily limit
+4671556 Test: R11
+
+Additional safeguards:
+
+1. Read the current specification, AGENTS.md,
+   docs/plan.md and the new R11 acceptance tests
+   before making changes.
+
+2. Enforce the maximum of two bookings per person
+   per date across all rooms.
+
+3. Compare names without leading or trailing
+   whitespace and without case sensitivity.
+
+4. Preserve D3: stored and returned names retain
+   their original capitalization and internal
+   whitespace after trimming.
+
+5. Preserve the validation order:
+   R3, R4, R5, R6, R7, R11.
+
+6. When both overlap and daily_limit apply,
+   return 409 overlap.
+
+7. Make the overlap check, daily-limit check and
+   booking insertion atomic within the same
+   database write transaction.
+
+8. Cancelling a booking must free its place.
+
+9. Return HTTP 409 with error code daily_limit
+   and the exact R9 error response structure.
+
+10. Preserve the Unicode validation correction
+    introduced in commit 1ed204e.
+
+11. Follow all existing architectural layer rules.
+    SQL must remain exclusively in repository.py.
+
+12. Do not modify any acceptance test, including
+    the newly committed R11 tests.
+
+13. Do not modify frontend/, docs/spec.md,
+    docs/plan.md, AGENTS.md or permission settings.
+
+14. Do not introduce new dependencies, endpoints
+    or unrelated functionality.
+
+Known locked-test conflict:
+
+The original R7 gap-filling test creates three
+bookings for the same default person on the same
+date and expects all three to succeed.
+
+This expectation may conflict with R11.
+
+If any original locked tests fail because their
+Version 1 expectations conflict with R11:
+
+- Report each failing test by its exact name.
+- Explain the conflict with the current rule.
+- Do not edit the test.
+- Do not weaken R11 to make the test pass.
+- Do not conceal any failure.
+
+Run and report:
+
+python tools/check_layers.py
+
+python -m pytest tests/acceptance/test_r11_daily_limit.py -q
+
+python -m pytest tests/acceptance -q
+
+python -m pytest -q
+
+git diff --stat
+
+git diff --check
+
+Report all implementation changes, architectural
+decisions, test results and remaining conflicts.
+
+Do not commit any changes.
+
+Stop for human review.
+
+
+## Review decision
+
+I accept the R11 implementation and the use of
+Python's str.strip().casefold() for Unicode-aware
+case-insensitive name comparison.
+
+The original stored and returned name must continue
+to follow D3.
+
+I acknowledge the four original Version 1 acceptance
+test failures caused by the new R11 requirement.
+
+These failures will be documented in REPORT.md.
+
+Do not modify any original locked acceptance test
+or the newly committed R11 acceptance tests.
+
+Do not weaken R11 to satisfy outdated expectations.
+
+Preserve the original plan and historical
+specification clarification decisions.
+
+No additional implementation changes are authorized.
+
+Do not commit anything.
+
+Stop for human verification.
+

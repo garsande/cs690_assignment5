@@ -1675,3 +1675,204 @@ risk:      The independent execution was limited
            The separate regression checks are not
            permanent acceptance tests.
 
+## Entry 8 - R11 daily limit implementation
+
+artifact:  docs/spec.md;
+           tests/acceptance/test_r11_daily_limit.py;
+           app/repository.py;
+           app/service.py;
+           app/routes.py;
+           evidence/08-r11-daily-limit.md;
+           evidence/page-daily-limit.png;
+           evidence/page-daily-limit-after-cancel.png
+
+           commits:
+           091d96a Spec: R11 daily limit
+           4671556 Test: R11
+           328eb4e R11: daily limit
+
+tool:      Claude Code, 2.1.332, Opus 5.5, main agent
+
+prompts:   prompts/08-r11-implementation.txt
+
+review:    I introduced R11 through three separate commits:
+           specification, acceptance tests, and implementation.
+
+           I manually added the new R11 acceptance test file
+           without modifying any original locked test.
+
+           Before implementation, I confirmed that seven
+           tests failed because the backend did not enforce
+           the daily booking limit.
+
+           Claude implemented R11 in repository.py,
+           service.py and routes.py.
+
+           I reviewed and accepted the use of
+           str.strip().casefold() for Unicode-aware
+           case-insensitive name comparison.
+
+           Stored and returned names retain their original
+           capitalization and internal whitespace after
+           trimming, as required by D3.
+
+           I accepted the atomic transaction design in which
+           the overlap check, daily-limit check and insertion
+           occur within one BEGIN IMMEDIATE transaction.
+
+           R7 remains ahead of R11 in validation precedence.
+
+           I reviewed the four original test failures and
+           determined that their Version 1 booking assumptions
+           conflict with the new R11 requirement.
+
+           I did not authorize changes to any locked test,
+           frontend file or unrelated implementation.
+
+checks:    Before implementation:
+           15 tests collected in 0.02s.
+           7 failed, 8 passed in 2.36s.
+
+           After implementation:
+           python3 tools/check_layers.py:
+           Layer check passed: L1 to L5 hold.
+
+           python3 -m pytest
+           tests/acceptance/test_r11_daily_limit.py -q:
+           15 passed in 3.02s.
+
+           python3 -m pytest tests/acceptance -q:
+           4 failed, 261 passed in 30.26s.
+
+           python3 -m pytest -q:
+           4 failed, 261 passed in 29.93s.
+
+           git diff --check:
+           No whitespace errors.
+
+           Original locked acceptance tests:
+           No differences.
+
+           New R11 acceptance tests:
+           No differences after commit 4671556.
+
+           Implementation diff:
+           3 files changed, 52 insertions,
+           12 deletions.
+
+           Browser verification:
+           Two bookings for Ana and ANA were accepted
+           on 2031-03-14 in different rooms.
+
+           A third booking for ana was rejected with
+           the existing daily-limit message.
+
+           After cancellation of the first booking,
+           the previously rejected booking succeeded.
+
+evidence:  R11 daily booking limit;
+           R9 validation precedence and error response;
+           D3 name preservation;
+           D6 atomic transaction behavior;
+           15 R11 acceptance tests;
+           browser rejection and cancellation screenshots;
+           evidence/08-r11-daily-limit.md.
+
+risk:      Four original locked tests retain Version 1
+           assumptions that conflict with R11.
+
+           The original tests remain unchanged, and R11
+           has not been weakened to satisfy them.
+
+           The complete test suite therefore does not
+           meet the all-tests-pass requirement.
+
+           These conflicts will be documented in REPORT.md
+           and require instructor clarification.
+
+           Unicode casefold() is broader than lower()
+           for certain international characters.
+
+           Historical Version 1 references in the original
+           plan and specification decisions remain unchanged.
+
+## Entry 8A — Implementation review
+
+artifact:  tests/acceptance/test_r11_daily_limit.py;
+           app/repository.py;
+           app/service.py;
+           app/routes.py;
+           evidence/08-r11-daily-limit.md;
+           evidence/page-daily-limit.png;
+           evidence/page-daily-limit-after-cancel.png
+
+           commits:
+           091d96a Spec: R11 daily limit
+           4671556 Test: R11
+           328eb4e R11: daily limit
+
+tool:      ChatGPT, GPT-6.2, 2026-11-28,
+           supplementary test drafting and review
+
+prompts:   prompts/08-r11-test-review.txt
+
+review:    Proposed 15 acceptance test cases
+           covering the daily limit, case-insensitive
+           comparison, whitespace handling, cancellation,
+           different dates, different people, validation
+           precedence, persistence and concurrency.
+
+           I manually added the new test file and ran
+           the tests before backend implementation.
+
+           Reviewed the uploaded Claude response
+           and all three modified implementation files.
+
+           The review confirmed that the daily-limit
+           policy remains in the service layer, SQL
+           remains in the repository layer, and HTTP
+           error translation remains in the routes layer.
+
+           I instructed
+           Claude not to make further changes.
+
+           Identified and reviewed the four
+           original locked-test conflicts.
+
+           I retained the original tests rather than
+           changing their expected behavior or weakening
+           the new specification.
+
+           Reviewed both R11
+           browser screenshots and confirmed the visible
+           rejection and successful rebooking behavior.
+
+checks:    Reviewed the pre-implementation output:
+           7 failed, 8 passed in 2.36s.
+
+           Reviewed the human-executed R11 test output:
+           15 passed in 3.02s.
+
+           Reviewed the complete acceptance suite:
+           4 failed, 261 passed in 30.26s.
+
+           Reviewed the full pytest suite:
+           4 failed, 261 passed in 29.93s.
+
+           Reviewed the successful L1-L5 layer check.
+
+           Reviewed the empty protected-file diffs
+           and the implementation change summary.
+           
+evidence:  R11 test coverage;
+           R9 error contract and validation precedence;
+           D3 and D6 preservation;
+           original acceptance test preservation;
+           human-executed test results;
+           evidence/08-r11-daily-limit.md.
+
+risk:      The complete acceptance suite retains four
+           failures caused by Version 1 expectations.
+
+           The supplementary review relied on uploaded
+           source files, terminal output and screenshots.
