@@ -1,6 +1,6 @@
 # RoomBook backend specification
 
-Version 1. This file is the source of truth for the backend. Tests, reviews and commits
+Version 2. This file is the source of truth for the backend. Tests, reviews and commits
 point at the rule IDs in section 5 (R1 to R11).
 
 ## 1. What the backend does
@@ -74,7 +74,7 @@ In a response, a **booking** is an object with exactly six fields: `id`, `room_i
 | `GET /api/rooms` | `200`, a list of rooms | R1 |
 | `GET /api/bookings?date=YYYY-MM-DD` | `200`, a list of bookings | R2 |
 | `GET /api/bookings?date=YYYY-MM-DD&room_id=N` | `200`, a list of bookings | R2 |
-| `POST /api/bookings` | `201`, the new booking | R3 to R7 |
+| `POST /api/bookings` | `201`, the new booking | R3 to R7, R11 |
 | `DELETE /api/bookings/{id}` | `204`, empty body | R8 |
 
 The body of `POST /api/bookings` is an object with five fields:
@@ -168,7 +168,8 @@ with `409 daily_limit`. Cancelling a booking frees its place.
 spec leaves open. It may not change sections 1 to 6 or P1 to P4: it may not reject a
 request they accept, accept a request they reject, or change a route, field, status code
 or error code. If you think a rule is missing, write it under "Proposed, not built" with
-your reason; it is not built in this assignment.
+your reason; it must not be implemented unless a formal specification change
+authorizes it.
 
 - D1. Strict integer validation (Q2, R3).
   The room_id field in a POST request must be a JSON integer.
@@ -219,18 +220,22 @@ your reason; it is not built in this assignment.
   are introduced. All defined API endpoints must continue
   to follow R9.
 
-**Proposed, not built.**
+**Previously proposed, subsequently implemented.**
 
 - Daily booking limit (Q1).
-  The frontend handles a daily_limit error indicating a maximum
-  of two bookings per person per day. However, Version 1 of the
-  specification does not define this rule or error code.
+  During Part 3, the frontend handled a daily_limit error indicating a maximum
+  of two bookings per person per day. Version 1 of the specification did not
+  define this rule or error code. The proposal was deferred to avoid introducing
+  an unauthorized rejection condition.
 
-  Implementing this behavior would introduce a new rejection
-  condition and change the existing API contract. Therefore,
-  it is deferred until a formal specification change is made.
+  In Part 8, the product owner formally introduced R11 in Version 2.
+  The change followed the required specification, test, and implementation order:
+  `091d96a` (specification), `4671556` (acceptance tests), and
+  `328eb4e` (implementation).
 
 ## 8. Change log
 
 - Version 1: first version.
 - Version 2: R11 added.
+- Version 2 documentation clarification: updated version and API rule references,
+  and recorded the resolution of Q1; no business rules changed.
