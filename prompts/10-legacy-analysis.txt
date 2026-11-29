@@ -1,0 +1,33 @@
+Read AGENTS.md, the Part 10 instructions in HANDOUT.md,
+and legacy/old_format.py.
+
+Use the main agent only. Do not delegate to the test-writer
+agent because characterization tests derive expected values
+from existing implementation behavior rather than the
+specification.
+
+Analyze the existing to_24h and parse_old_row functions.
+
+1. Explain what each function does.
+2. Identify normal input and output behavior.
+3. Identify incorrect, unexpected or unusual behavior.
+4. Identify edge cases and exceptions.
+5. Execute the unchanged legacy implementation with
+   representative inputs to verify its actual behavior.
+6. Report the exact input, output or exception class
+   for each case.
+7. Identify which cases should be marked with the comment:
+   # BUG: pinned, not fixed
+8. Recommend at least eight characterization test cases
+   covering both functions.
+9. Distinguish observed behavior from intended behavior.
+10. Do not fix any existing bugs.
+
+Do not create or edit any files.
+Do not write the characterization tests yet.
+Do not refactor the legacy implementation.
+Do not modify acceptance tests or backend files.
+Do not commit anything.
+
+Report the observed behavior and proposed test cases,
+then stop for human review.

@@ -1,0 +1,98 @@
+Read AGENTS.md, Part 10 of HANDOUT.md, and
+legacy/old_format.py.
+
+Use the main agent only. Do not delegate this task
+to the test-writer subagent.
+
+Based on the previously completed legacy analysis,
+create characterization tests in:
+
+tests/legacy/test_old_format.py
+
+Requirements:
+
+1. Include all 21 previously proposed characterization
+   tests, including the sample CSV regression test.
+
+2. Include additional cases covering:
+   - Tab-separated PM suffix.
+   - Repeated spaces before PM.
+   - Non-numeric minutes.
+   - Negative hours.
+   - Extra colon-separated time components.
+   - Extra words following PM.
+   - None and other non-string time inputs.
+   - Missing dictionary fields.
+   - None as a booking name.
+   - Extra date components.
+   - Two-digit year 99 becoming 2099.
+   - Lowercase PM in a complete booking row.
+   - Single-digit minutes in a complete booking row.
+
+3. Verify every expected result by executing the
+   original unchanged legacy implementation before
+   writing the corresponding assertion.
+
+4. Every test function must begin with test_legacy_.
+
+5. Use pytest.raises with the exact observed exception
+   class for exception cases.
+
+6. Add the exact comment:
+
+   # BUG: pinned, not fixed
+
+   immediately above every test that pins a clearly
+   incorrect result.
+
+7. Preserve existing first-character capitalization,
+   Unicode uppercase expansion, two-digit year
+   conversion, ignored extra components, and other
+   unusual behavior without introducing new requirements.
+
+8. Do not automatically classify every exception or
+   unusual behavior as a bug. Distinguish incorrect
+   results from unspecified legacy behavior.
+
+9. For parse_old_row, assert the complete returned
+   dictionary wherever practical.
+
+10. For the sample CSV regression test, assert the
+    seven original records in their original order,
+    including all three known incorrect sample outputs.
+
+11. Expected values must be fixed literals obtained
+    from the original implementation. Do not calculate
+    expected values by calling the function under test.
+
+12. Parameterized tests are permitted. Keep normal
+    behavior, incorrect results and exception cases
+    clearly separated.
+
+13. Keep the tests readable, deterministic and
+    independent of execution order.
+
+14. Do not modify legacy/old_format.py or any other
+    existing file.
+
+15. Do not modify acceptance tests, frontend files,
+    backend files, specification, plan, ADR or
+    permission settings.
+
+16. Do not introduce additional dependencies.
+
+After creating the test file:
+
+- Report every test function and its purpose.
+- Report the observed inputs, outputs and exception
+  classes used to establish the expected values.
+- Run python -m pytest tests/legacy -v.
+- Report the exact number of collected, passed and
+  failed tests.
+- Report git status --short.
+- Confirm that legacy/old_format.py remains unchanged.
+
+Do not refactor the implementation.
+Do not commit anything.
+
+Stop for human review.
