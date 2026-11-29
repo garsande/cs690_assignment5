@@ -1876,3 +1876,89 @@ risk:      The complete acceptance suite retains four
 
            The supplementary review relied on uploaded
            source files, terminal output and screenshots.
+
+artifact:  docs/adr/0001-atomic-booking-transactions.md;
+           evidence/09-adr-analysis.md
+           commit [SHA after commit]
+
+# Entry 9: ADR
+
+tool:      Claude Code, 2.1.332, Opus 5.5,
+           2026-11-28, main agent
+
+prompts:   prompts/09-adr-analysis.txt
+
+review:    Claude analyzed the existing SQLite transaction
+           and confirmed that BEGIN IMMEDIATE protects
+           both R7 and R11 against concurrent requests.
+
+           The agent evaluated seven architectural
+           approaches and reported 20 successful repeated
+           runs of both concurrency acceptance tests.
+
+           I reviewed the alternatives and selected the
+           existing transaction-based approach because
+           it satisfies D6 without additional dependencies,
+           schema changes or unnecessary complexity.
+
+           I accepted the documented lock contention and
+           throughput limitations. No implementation
+           change was authorized.
+
+checks:    Agent-reported concurrency verification:
+           20 runs, 2 tests passed per run.
+           Total: 40 successful test executions.
+	   
+	   python3 -m pytest \ tests/acceptance/test_r07_overlap.py::test_r7_concurrent_identical_requests_create_one_booking \
+           tests/acceptance/test_r11_daily_limit.py::test_r11_concurrent_requests_cannot_exceed_limit \ -q
+	   
+           ..                                                                                         [100%]
+	   2 passed in 0.58s
+
+
+evidence:  docs/spec.md: D6, R7, R9, R11;
+           app/repository.py;
+           app/service.py;
+           tests/acceptance/test_r07_overlap.py;
+           tests/acceptance/test_r11_daily_limit.py;
+           evidence/09-adr-analysis.md.
+
+risk:      Extreme SQLite lock contention may produce
+           an unhandled database locking error.
+
+           Cross-process concurrency has not been directly
+           tested. The four previously documented locked
+           acceptance test conflicts remain unchanged.
+
+# Entry 9A: ADR review
+artifact:  docs/adr/0001-atomic-booking-transactions.md;
+           evidence/09-adr-analysis.md
+
+
+tool:      ChatGPT, GPT-6.2,
+           2026-11-28, supplementary reviewer
+
+prompts:   prompts/09-adr-review.txt
+
+review:    Reviewed Claude's reported concurrency
+           analysis, architectural alternatives and
+           remaining limitations.
+
+           The review supported retaining BEGIN IMMEDIATE
+           and clarified the scope of application-level
+           locks and database transaction guarantees.
+
+checks:    Reviewed the agent-reported concurrency
+           results and standalone SQLite experiment.
+
+           Verified the original ADR template structure.
+
+evidence:  evidence/09-adr-analysis.md;
+           docs/adr/0001-atomic-booking-transactions.md;
+           docs/adr/0000-template.md.
+
+risk:      Review relies on the agent-reported execution
+           results until independently verified locally.
+
+           Lock timeout handling remains outside the
+           current specification.

@@ -1,0 +1,18 @@
+Look at how app/service.py and app/repository.py check for an overlap and then insert a booking. Can two requests that arrive at the same moment both pass the check? List the ways to prevent it with SQLite, with one advantage and one cost each. Do not edit files.
+
+Additional instructions:
+
+1. Read AGENTS.md, docs/spec.md and docs/adr/0000-template.md.
+2. Analyze the current implementation, including the R11 changes.
+3. Explain whether BEGIN IMMEDIATE already prevents the R7 race condition.
+4. Explain how the existing transaction protects R11 against concurrent booking requests.
+5. Consider at least three architectural alternatives, including the existing transaction-based approach.
+6. Give one advantage and one cost for each alternative.
+7. Identify any remaining concurrency limitations.
+8. Identify existing acceptance tests that exercise concurrency.
+9. Recommend whether a code change is necessary.
+10. Do not write the ADR yet. The final architectural decision belongs to me.
+11. Do not modify any files, tests, frontend, specification or permission settings.
+12. Do not commit anything.
+
+Report your analysis and stop for human review.
