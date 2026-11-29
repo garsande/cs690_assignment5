@@ -98,7 +98,8 @@ in this assignment would catch it.
 Which odd behaviors did you pin? Did the agent's first refactor change any behavior, and
 how did you find out? Before fixing one of these bugs for real, what would you check?
 
-[Pending Part 10.]
+
+I pinned the existing legacy behavior, including incorrect noon and midnight conversions, ignored lowercase PM suffixes, unpadded minutes, malformed dates, unusual whitespace handling, Unicode capitalization, and exceptions raised by invalid inputs. The 80 characterization tests were committed before refactoring in `6e6341b`, with incorrect results explicitly marked `# BUG: pinned, not fixed`. The agent's first refactor, committed in `045073f`, introduced no observed behavioral changes, as all 80 unchanged characterization tests passed, the sample CSV output remained identical, and the agent reported zero differences across 201,287 differential comparisons. Before fixing any existing bug, I would investigate the intended behavior, check downstream dependencies and historical booking data, and obtain approval for the behavioral change before updating the corresponding tests and implementation.
 
 ## 8. The agent team
 

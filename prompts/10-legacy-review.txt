@@ -1,0 +1,28 @@
+Part 10 - Supplementary ChatGPT Review
+
+Tool: ChatGPT, GPT-6.2
+Date: 2026-11-28
+
+Review the legacy analysis produced by Claude Code.
+
+Identify missing characterization cases and recommend
+additional coverage without changing existing behavior.
+
+Review tests/legacy/test_old_format.py against the
+original legacy implementation and Part 10 requirements.
+
+Check expected values, exception classes, BUG comments,
+test naming, sample output and test-before-code ordering.
+
+Review the refactored legacy/old_format.py against the
+original implementation.
+
+Check type hints, docstrings, named constants, removal
+of repeated splits and preservation of existing behavior.
+
+Review the human-executed test results, protected file
+comparisons and commit sequence.
+
+Identify blocking findings and remaining risks.
+
+Do not modify repository files or acceptance tests.

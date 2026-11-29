@@ -1963,3 +1963,162 @@ risk:      Review relies on the agent-reported execution
 
            Lock timeout handling remains outside the
            current specification.
+
+## Entry 10: Legacy code
+
+artifact:  tests/legacy/test_old_format.py;
+           legacy/old_format.py;
+           evidence/10-legacy-baseline.txt;
+           evidence/10-legacy-refactor.md
+           commits 6e6341b and 045073f
+
+tool:      Claude Code, 2.1.332, Opus 5.5,
+           2026-11-28, main agent
+
+prompts:   prompts/10-legacy-analysis.txt
+           prompts/10-characterization-tests.txt
+           prompts/10-legacy-refactor.txt
+
+review:    I reviewed the original legacy implementation
+           and its sample output before authorizing any
+           implementation changes.
+
+           The main agent identified normal behavior,
+           incorrect outputs, unusual parsing behavior
+           and exceptions.
+
+           I approved 38 characterization test functions,
+           parameterized into 80 test cases, including
+           15 BUG comments.
+
+           I used the main agent rather than the
+           test-writer because characterization tests
+           derive expected values from existing behavior
+           rather than the specification.
+
+           I verified the characterization tests against
+           the unchanged implementation and committed
+           them before authorizing the refactoring.
+
+           I reviewed the refactored implementation,
+           including type hints, docstrings, named
+           constants and removal of repeated split calls.
+
+           I accepted the first refactor because no
+           behavioral differences were observed.
+
+checks:    Before refactoring:
+           python -m pytest tests/legacy -v
+           80 passed in 0.18s.
+
+           After refactoring:
+           python -m pytest tests/legacy -v
+           80 passed in 0.14s.
+
+           python tools/check_layers.py
+           Layer check passed: L1 to L5 hold.
+
+           python -m pytest
+           4 failed, 341 passed in 21.58s.
+
+           The four failures are the previously
+           documented locked acceptance test conflicts
+           introduced by R11.
+
+           Sample CSV output comparison:
+           No differences.
+
+           Characterization test comparison:
+           No differences.
+
+           Locked acceptance test comparison:
+           No differences.
+
+           Backend and frontend comparison:
+           No differences.
+
+           git diff --check:
+           No output.
+
+           Claude additionally reported:
+           40,007 to_24h differential comparisons.
+           161,280 parse_old_row differential comparisons.
+           Zero observed differences.
+
+           git status --short:
+           Clean after commit.
+
+evidence:  Characterization tests committed in 6e6341b
+           before implementation changes.
+
+           Refactored implementation committed in
+           045073f.
+
+           Both commits pushed to origin/main.
+
+           evidence/10-legacy-baseline.txt
+           evidence/10-legacy-refactor.md
+
+risk:      Existing legacy bugs remain intentionally
+           preserved.
+
+           Characterization and differential testing
+           provide strong evidence of behavior
+           preservation but cannot prove equivalence
+           for every possible input.
+
+           The four existing R11 acceptance test
+           conflicts remain unresolved.
+
+## Entry 10A: Legacy code review
+
+artifact:  tests/legacy/test_old_format.py;
+           legacy/old_format.py;
+           evidence/10-legacy-refactor.md
+           commits 6e6341b and 045073f
+
+tool:      ChatGPT, GPT-6.2,
+           2026-11-28, supplementary review
+
+prompts:   prompts/10-legacy-review.txt
+
+review:    Review the legacy analysis,
+           characterization tests and refactored
+           implementation.
+
+           Recommended additional cases covering
+           whitespace, malformed inputs, Unicode names,
+           ignored components and exception classes.
+
+           Reviewed the 379-line characterization
+           test file and found no blocking issues.
+
+           The refactoring review confirmed that the
+           implementation retained indexing rather than
+           tuple unpacking, preserving exception classes
+           and ignored extra components.
+
+
+checks:    Static review of both uploaded Python files.
+
+           Reviewed Claude's reported test results and
+           differential comparisons.
+
+           Reviewed verification results:
+           80 legacy tests passed before refactoring.
+           80 legacy tests passed after refactoring.
+           Layer checker passed.
+           Sample output remained unchanged.
+           Protected file comparisons were empty.
+
+           Full suite:
+           341 passed, 4 previously documented failures.
+
+evidence:  evidence/10-legacy-refactor.md
+           prompts/10-legacy-review.txt
+           commits 6e6341b and 045073f
+
+risk:      Existing legacy bugs and four R11 test
+           conflicts remain documented.
+
+
